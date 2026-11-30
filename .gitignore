@@ -11,3 +11,4 @@ node_modules/
 khoem-now/.backup/
 local-backup-*/
 khoem-now/state.json
+*.bak-*
