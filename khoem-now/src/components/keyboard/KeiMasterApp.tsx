@@ -41,6 +41,7 @@ import { useKiStatus } from '../../ki/useKiStatus';
 
 export default function KeiMasterApp() {
   const { status: kiStatus, refresh: refreshKi } = useKiStatus();
+  const [showKei, setShowKei] = useState(true);
   const [lines, setLines] = useState<StoredLine[]>([]);
   const [linesLoaded, setLinesLoaded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -233,6 +234,9 @@ export default function KeiMasterApp() {
         <Text onPress={refreshKi} style={{ fontSize: 12, textAlign: 'center', padding: 4, color: kiStatus === 'online' ? '#22c55e' : kiStatus === 'offline' ? '#ef4444' : '#94a3b8' }}>
           KI: {kiStatus}
         </Text>
+        <Text onPress={() => setShowKei((v) => !v)} style={{ fontSize: 12, textAlign: 'center', padding: 4, color: '#38bdf8' }}>
+          {showKei ? '⌨ លាក់ក្តារចុច KEI' : '⌨ បង្ហាញក្តារចុច KEI'}
+        </Text>
         <View style={styles.searchContainer}>
           <TextInput
             ref={searchInputRef}
@@ -364,7 +368,7 @@ export default function KeiMasterApp() {
             selection={{ start: selStart, end: selEnd }}
             onFocus={() => setEditorFocused(true)}
             onBlur={() => setEditorFocused(false)}
-            showSoftInputOnFocus={false}
+            showSoftInputOnFocus={!showKei}
             disableFullscreenUI
             autoCorrect={false}
             spellCheck={false}
@@ -381,7 +385,7 @@ export default function KeiMasterApp() {
             <Text style={styles.addText}>{editingId !== null ? 'រក្សាទុក ✓' : 'បញ្ចូល (+)'}</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.keyboardContainer}>
+        <View style={[styles.keyboardContainer, !showKei && { display: 'none' }]}>
           <View style={styles.langBar}>
             {([
               ['khmer', '🇰🇭 ខ្មែរ'],

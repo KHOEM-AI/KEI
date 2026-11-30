@@ -6,7 +6,7 @@
 // smaller, but the tappable area (via hitSlop) should not be.
 export const MIN_TOUCH_TARGET = 44;
 
-export const KEY_HEIGHT = 42;
+export const KEY_HEIGHT = 34;
 export const KEY_MIN_WIDTH = 30;
 export const KEY_MAX_WIDTH = 44;
 export const KEY_MARGIN = 2;

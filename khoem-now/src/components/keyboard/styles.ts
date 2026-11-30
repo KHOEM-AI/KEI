@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
   sigilCard: { backgroundColor: colors.surface, borderRadius: radius.md, padding: 10, alignItems: 'center', marginRight: 10, width: 110, borderWidth: 1, borderColor: colors.border },
   sigilIcon: { fontSize: 26, marginBottom: 4 },
   sigilTitle: { color: colors.primaryActive, fontSize: 8, textAlign: 'center', fontWeight: 'bold' },
-  keyboardContainer: { backgroundColor: colors.surface, paddingBottom: 10, paddingTop: 5, borderTopWidth: 1, borderColor: colors.border },
+  keyboardContainer: { backgroundColor: colors.surface, paddingBottom: 4, paddingTop: 2, borderTopWidth: 1, borderColor: colors.border },
   langBar: { flexDirection: 'row', justifyContent: 'center', marginBottom: 6, alignItems: 'center', flexWrap: 'wrap' },
   langBtn: { paddingHorizontal: 12, paddingVertical: 4, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, marginHorizontal: 4, marginVertical: 2 },
   selBtn: { backgroundColor: colors.accentAlt },
