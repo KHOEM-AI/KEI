@@ -10,3 +10,4 @@ node_modules/
 *.zoom-backup
 khoem-now/.backup/
 local-backup-*/
+khoem-now/state.json

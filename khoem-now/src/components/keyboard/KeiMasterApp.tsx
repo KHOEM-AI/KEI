@@ -37,8 +37,10 @@ import { SYMBOL_KEYBOARD_LAYERS } from '../../utils/symbols';
 import { SIGIL_CATEGORIES } from '../../utils/sigils';
 import LanguageSelector from '../LanguageSelector';
 import { KEI_LANGUAGES } from '../../utils/languages';
+import { useKiStatus } from '../../ki/useKiStatus';
 
 export default function KeiMasterApp() {
+  const { status: kiStatus, refresh: refreshKi } = useKiStatus();
   const [lines, setLines] = useState<StoredLine[]>([]);
   const [linesLoaded, setLinesLoaded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -228,6 +230,9 @@ export default function KeiMasterApp() {
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView style={styles.flexFill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Text onPress={refreshKi} style={{ fontSize: 12, textAlign: 'center', padding: 4, color: kiStatus === 'online' ? '#22c55e' : kiStatus === 'offline' ? '#ef4444' : '#94a3b8' }}>
+          KI: {kiStatus}
+        </Text>
         <View style={styles.searchContainer}>
           <TextInput
             ref={searchInputRef}
