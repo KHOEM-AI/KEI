@@ -14,6 +14,14 @@ import {
   NativeSyntheticEvent,
   TextInputSelectionChangeEventData,
 } from 'react-native';
+import Svg, {
+  Defs,
+  LinearGradient,
+  Stop,
+  Rect,
+  Path,
+  Circle,
+} from 'react-native-svg';
 import * as Clipboard from 'expo-clipboard';
 import {
   requestRecordingPermissionsAsync,
@@ -42,6 +50,23 @@ import { useKiStatus } from '../../ki/useKiStatus';
 export default function KeiMasterApp() {
   const { status: kiStatus, refresh: refreshKi } = useKiStatus();
   const [showKei, setShowKei] = useState(true);
+  const [isNight, setIsNight] = useState(true);
+
+  const theme = isNight ? {
+    bg: '#071426', panel: '#0b1b32', surface: '#102b49',
+    border: '#155e75', text: '#e0faff', muted: '#94a3b8',
+    accent: '#22d3ee', key: '#164e63', keyBorder: '#67e8f9',
+    mod: '#312e81', modBorder: '#a5b4fc', input: '#0b223d',
+    enter: '#0369a1', editorStart: '#102b49',
+    editorMid: '#0b1b32', editorEnd: '#11113a',
+  } : {
+    bg: '#edf6ff', panel: '#f8fbff', surface: '#ffffff',
+    border: '#bfdbfe', text: '#16324f', muted: '#64748b',
+    accent: '#0284c7', key: '#dbeafe', keyBorder: '#60a5fa',
+    mod: '#e0e7ff', modBorder: '#818cf8', input: '#ffffff',
+    enter: '#0284c7', editorStart: '#eff8ff',
+    editorMid: '#ffffff', editorEnd: '#e0f2fe',
+  };
   const [lines, setLines] = useState<StoredLine[]>([]);
   const [linesLoaded, setLinesLoaded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -260,7 +285,68 @@ export default function KeiMasterApp() {
           )}
         </View>
 
-        <View style={styles.displayArea}>
+        <View style={[
+          styles.displayArea,
+          {
+            backgroundColor: theme.panel,
+            borderColor: theme.border,
+            shadowColor: theme.accent,
+          },
+        ]}>
+          <View pointerEvents="none" style={styles.editorSvgLayer}>
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox="0 0 400 800"
+              preserveAspectRatio="none"
+            >
+              <Defs>
+                <LinearGradient
+                  id="keiEditorGradient"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <Stop offset="0%" stopColor={theme.editorStart} />
+                  <Stop offset="48%" stopColor={theme.editorMid} />
+                  <Stop offset="100%" stopColor={theme.editorEnd} />
+                </LinearGradient>
+              </Defs>
+
+              <Rect
+                x="0"
+                y="0"
+                width="400"
+                height="800"
+                rx="18"
+                fill="url(#keiEditorGradient)"
+              />
+
+              <Path
+                d="M0 100 Q100 20 210 75 T400 35"
+                stroke={theme.accent}
+                strokeWidth="1.5"
+                opacity="0.22"
+                fill="none"
+              />
+
+              <Path
+                d="M0 680 Q120 590 240 665 T400 610"
+                stroke={isNight ? "#818cf8" : "#60a5fa"}
+                strokeWidth="1.5"
+                opacity="0.18"
+                fill="none"
+              />
+
+              <Circle cx="350" cy="110" r="48"
+                stroke={isNight ? "#38bdf8" : "#0284c7"} strokeWidth="1" opacity="0.13" fill="none" />
+              <Circle cx="350" cy="110" r="32"
+                stroke={isNight ? "#67e8f9" : "#38bdf8"} strokeWidth="1" opacity="0.18" fill="none" />
+              <Circle cx="35" cy="700" r="55"
+                stroke="#818cf8" strokeWidth="1" opacity="0.12" fill="none" />
+            </Svg>
+          </View>
           <View style={styles.headerRow}>
             <Text style={styles.headerIndicator}>
               📊 KEI | {lines.length} lines {saveStatus === 'saving' ? '· ការរក្សាទុក…' : saveStatus === 'error' ? '· ⚠️ រក្សាទុកបរាជ័យ' : ''}
@@ -356,12 +442,21 @@ export default function KeiMasterApp() {
           </View>
         )}
 
-        <View style={styles.inputContainer}>
+        <View style={[
+          styles.inputContainer,
+          {
+            backgroundColor: theme.input,
+            borderColor: theme.border,
+          },
+        ]}>
           <TextInput
             ref={inputRef}
-            style={styles.textInput}
+            style={[
+              styles.textInput,
+              { color: theme.text },
+            ]}
             placeholder="វាយបញ្ចូលកូដ ឬអត្ថបទថ្មីនៅទីនេះ..."
-            placeholderTextColor="#888"
+            placeholderTextColor={theme.muted}
             value={editor.text}
             onChangeText={onNativeChangeText}
             onSelectionChange={onNativeSelectionChange}
@@ -377,12 +472,18 @@ export default function KeiMasterApp() {
             accessibilityLabel="ប្រអប់វាយអត្ថបទ"
           />
           <TouchableOpacity
-            style={styles.addButton}
+            style={[
+              styles.addButton,
+              {
+                backgroundColor: theme.enter,
+                borderColor: theme.accent,
+              },
+            ]}
             onPress={handleAddLine}
             accessibilityRole="button"
             accessibilityLabel={editingId !== null ? 'រក្សាទុកការកែសម្រួល' : 'បញ្ចូលបន្ទាត់ថ្មី'}
           >
-            <Text style={styles.addText}>{editingId !== null ? 'រក្សាទុក ✓' : 'បញ្ចូល (+)'}</Text>
+            <Text style={[styles.addText, { color: "#ffffff" }]}>{editingId !== null ? 'រក្សាទុក ✓' : 'បញ្ចូល (+)'}</Text>
           </TouchableOpacity>
         </View>
         <View style={[styles.keyboardContainer, !showKei && { display: 'none' }]}>
@@ -402,6 +503,23 @@ export default function KeiMasterApp() {
                 <Text style={styles.langText}>{label}</Text>
               </TouchableOpacity>
             ))}
+            <TouchableOpacity
+              style={[
+                styles.langBtn,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.accent,
+                  borderWidth: 1,
+                },
+              ]}
+              onPress={() => setIsNight((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={isNight ? 'ប្ដូរទៅពន្លឺថ្ងៃ' : 'ប្ដូរទៅពន្លឺយប់'}
+            >
+              <Text style={[styles.langText, { color: theme.text }]}>
+                {isNight ? '☀️ Day' : '🌙 Night'}
+              </Text>
+            </TouchableOpacity>
             <TouchableOpacity
             style={[styles.langBtn, zoomLevel > 0 && styles.activeLang]}
             onPress={() => setZoomLevel((v) => (v + 1) % 4)}
@@ -443,7 +561,15 @@ export default function KeiMasterApp() {
               {row.map((char, charIndex) => (
                 <TouchableOpacity
                   key={`${rowIndex}-${charIndex}-${char}`}
-                  style={[styles.keyFixed, { width: keyWidth }]}
+                  style={[
+                    styles.keyFixed,
+                    {
+                      width: keyWidth,
+                      backgroundColor: theme.key,
+                      borderColor: theme.keyBorder,
+                      shadowColor: theme.accent,
+                    },
+                  ]}
                   hitSlop={keyHitSlop}
                   onPress={() => handleKeyPress(char)}
                   accessibilityRole="button"
@@ -470,77 +596,205 @@ export default function KeiMasterApp() {
           {showControlKeys && (
           <>
           <View style={styles.keyRow}>
-            <TouchableOpacity style={[styles.key, styles.modKey, shiftOn && styles.activeLang]} onPress={() => setShiftOn((v) => !v)} accessibilityRole="button" accessibilityLabel="Shift" accessibilityState={{ selected: shiftOn }}>
+            <TouchableOpacity style={[
+              styles.key, styles.modKey,
+              { backgroundColor: theme.mod, borderColor: theme.modBorder },
+              shiftOn && styles.activeLang,
+            ]} onPress={() => setShiftOn((v) => !v)} accessibilityRole="button" accessibilityLabel="Shift" accessibilityState={{ selected: shiftOn }}>
               <Text
               style={[
                 styles.keyTextSmall,
                 {
                   fontSize: 10 + zoomLevel * 3,
+                  color: theme.text,
                 },
               ]}
             >
               ⇧ Shift
             </Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey, capsLockOn && styles.activeLang]} onPress={() => setCapsLockOn((v) => !v)} accessibilityRole="button" accessibilityLabel="Caps lock" accessibilityState={{ selected: capsLockOn }}>
-              <Text style={styles.keyTextSmall}>⇪ Caps</Text>
+            <TouchableOpacity style={[
+              styles.key, styles.modKey,
+              { backgroundColor: theme.mod, borderColor: theme.modBorder },
+              capsLockOn && styles.activeLang,
+            ]} onPress={() => setCapsLockOn((v) => !v)} accessibilityRole="button" accessibilityLabel="Caps lock" accessibilityState={{ selected: capsLockOn }}>
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>⇪ Caps</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'INSERT', text: '  ', now: Date.now() })} accessibilityRole="button" accessibilityLabel="Tab">
-              <Text style={styles.keyTextSmall}>↹ Tab</Text>
+            <TouchableOpacity style={[
+                styles.key, styles.modKey,
+                { backgroundColor: theme.mod, borderColor: theme.modBorder },
+              ]} onPress={() => dispatchWithFocus({ type: 'INSERT', text: '  ', now: Date.now() })} accessibilityRole="button" accessibilityLabel="Tab">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>↹ Tab</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'HOME', extend: selMode })} accessibilityRole="button" accessibilityLabel="Home">
-              <Text style={styles.keyTextSmall}>↤ Home</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'HOME', extend: selMode })} accessibilityRole="button" accessibilityLabel="Home">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>↤ Home</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'END', extend: selMode })} accessibilityRole="button" accessibilityLabel="End">
-              <Text style={styles.keyTextSmall}>↦ End</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.keyRow}>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'DOC_HOME', extend: selMode })} accessibilityRole="button" accessibilityLabel="ដើមឯកសារ">
-              <Text style={styles.keyTextSmall}>⇞ Doc Start</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'MOVE_WORD_LEFT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ពាក្យខាងឆ្វេង">
-              <Text style={styles.keyTextSmall}>⇤ Word</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'MOVE_WORD_RIGHT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ពាក្យខាងស្តាំ">
-              <Text style={styles.keyTextSmall}>Word ⇥</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'DOC_END', extend: selMode })} accessibilityRole="button" accessibilityLabel="ចុងឯកសារ">
-              <Text style={styles.keyTextSmall}>Doc End ⇟</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.keyRow}>
-            <TouchableOpacity style={styles.key} onPress={() => dispatchWithFocus({ type: 'MOVE_LEFT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ឆ្វេង">
-              <Text style={styles.keyText}>←</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.key} onPress={() => dispatchWithFocus({ type: 'MOVE_VERTICAL', direction: -1, extend: selMode })} accessibilityRole="button" accessibilityLabel="ឡើងលើ">
-              <Text style={styles.keyText}>↑</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.key} onPress={() => dispatchWithFocus({ type: 'MOVE_VERTICAL', direction: 1, extend: selMode })} accessibilityRole="button" accessibilityLabel="ចុះក្រោម">
-              <Text style={styles.keyText}>↓</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.key} onPress={() => dispatchWithFocus({ type: 'MOVE_RIGHT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ស្តាំ">
-              <Text style={styles.keyText}>→</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'DELETE_FORWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបខាងមុខ">
-              <Text style={styles.keyText}>⌦</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'DELETE_BACKWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបខាងក្រោយ">
-              <Text style={styles.keyText}>⌫</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'END', extend: selMode })} accessibilityRole="button" accessibilityLabel="End">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>↦ End</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.keyRow}>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'DELETE_WORD_BACKWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបពាក្យខាងក្រោយ">
-              <Text style={styles.keyTextSmall}>⌫ Word</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'DOC_HOME', extend: selMode })} accessibilityRole="button" accessibilityLabel="ដើមឯកសារ">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>⇞ Doc Start</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'DELETE_WORD_FORWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបពាក្យខាងមុខ">
-              <Text style={styles.keyTextSmall}>Word ⌦</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'MOVE_WORD_LEFT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ពាក្យខាងឆ្វេង">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>⇤ Word</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'MOVE_WORD_RIGHT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ពាក្យខាងស្តាំ">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>Word ⇥</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'DOC_END', extend: selMode })} accessibilityRole="button" accessibilityLabel="ចុងឯកសារ">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>Doc End ⇟</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.keyRow}>
+            <TouchableOpacity style={[
+              styles.key,
+              {
+                backgroundColor: theme.key,
+                borderColor: theme.keyBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'MOVE_LEFT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ឆ្វេង">
+              <Text style={[styles.keyText, { color: theme.text }]}>←</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              {
+                backgroundColor: theme.key,
+                borderColor: theme.keyBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'MOVE_VERTICAL', direction: -1, extend: selMode })} accessibilityRole="button" accessibilityLabel="ឡើងលើ">
+              <Text style={[styles.keyText, { color: theme.text }]}>↑</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              {
+                backgroundColor: theme.key,
+                borderColor: theme.keyBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'MOVE_VERTICAL', direction: 1, extend: selMode })} accessibilityRole="button" accessibilityLabel="ចុះក្រោម">
+              <Text style={[styles.keyText, { color: theme.text }]}>↓</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              {
+                backgroundColor: theme.key,
+                borderColor: theme.keyBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'MOVE_RIGHT', extend: selMode })} accessibilityRole="button" accessibilityLabel="ស្តាំ">
+              <Text style={[styles.keyText, { color: theme.text }]}>→</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'DELETE_FORWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបខាងមុខ">
+              <Text style={[styles.keyText, { color: theme.text }]}>⌦</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'DELETE_BACKWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបខាងក្រោយ">
+              <Text style={[styles.keyText, { color: theme.text }]}>⌫</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.keyRow}>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'DELETE_WORD_BACKWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបពាក្យខាងក្រោយ">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>⌫ Word</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'DELETE_WORD_FORWARD', now: Date.now() })} accessibilityRole="button" accessibilityLabel="លុបពាក្យខាងមុខ">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>Word ⌦</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.key, styles.modKey]}
+              style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]}
               onPress={() => dispatchWithFocus({ type: 'UNDO' })}
               disabled={editor.past.length === 0}
               accessibilityRole="button"
@@ -550,7 +804,15 @@ export default function KeiMasterApp() {
               <Text style={[styles.keyTextSmall, editor.past.length === 0 && styles.disabledText]}>↶ Undo</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.key, styles.modKey]}
+              style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]}
               onPress={() => dispatchWithFocus({ type: 'REDO' })}
               disabled={editor.future.length === 0}
               accessibilityRole="button"
@@ -562,33 +824,78 @@ export default function KeiMasterApp() {
           </View>
 
           <View style={styles.keyRow}>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={handleCopy} accessibilityRole="button" accessibilityLabel="ចម្លង">
-              <Text style={styles.keyTextSmall}>Copy</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={handleCopy} accessibilityRole="button" accessibilityLabel="ចម្លង">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>Copy</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={handleCut} accessibilityRole="button" accessibilityLabel="កាត់">
-              <Text style={styles.keyTextSmall}>Cut</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={handleCut} accessibilityRole="button" accessibilityLabel="កាត់">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>Cut</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={handlePaste} accessibilityRole="button" accessibilityLabel="បិទភ្ជាប់">
-              <Text style={styles.keyTextSmall}>Paste</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={handlePaste} accessibilityRole="button" accessibilityLabel="បិទភ្ជាប់">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>Paste</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={() => dispatchWithFocus({ type: 'SELECT_ALL' })} accessibilityRole="button" accessibilityLabel="ជ្រើសរើសទាំងអស់">
-              <Text style={styles.keyTextSmall}>SELECT ALL</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={() => dispatchWithFocus({ type: 'SELECT_ALL' })} accessibilityRole="button" accessibilityLabel="ជ្រើសរើសទាំងអស់">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>SELECT ALL</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.modKey]} onPress={handleClearKey} accessibilityRole="button" accessibilityLabel="សម្អាត">
-              <Text style={styles.keyTextSmall}>CLR</Text>
+            <TouchableOpacity style={[
+              styles.key,
+              styles.modKey,
+              {
+                backgroundColor: theme.mod,
+                borderColor: theme.modBorder,
+                shadowColor: theme.accent,
+              },
+            ]} onPress={handleClearKey} accessibilityRole="button" accessibilityLabel="សម្អាត">
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>CLR</Text>
             </TouchableOpacity>
           </View>
 
           </>
           )}
           <View style={styles.keyRow}>
-            <TouchableOpacity style={[styles.key, styles.spaceKey]} onPress={() => handleKeyPress(' ')} accessibilityRole="button" accessibilityLabel="Space">
-              <Text style={styles.keyText}>Space</Text>
+            <TouchableOpacity style={[
+                styles.key, styles.spaceKey,
+                { backgroundColor: theme.key, borderColor: theme.keyBorder },
+              ]} onPress={() => handleKeyPress(' ')} accessibilityRole="button" accessibilityLabel="Space">
+              <Text style={[styles.keyText, { color: theme.text }]}>Space</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
                 styles.key,
                 styles.micKey,
+                { backgroundColor: isRecording ? "#991b1b" : theme.mod,
+                  borderColor: isRecording ? "#f87171" : theme.modBorder },
                 isRecording && styles.micKeyActive,
               ]}
               onPress={handleMicrophonePress}
@@ -596,12 +903,15 @@ export default function KeiMasterApp() {
               accessibilityLabel={isRecording ? 'បិទមីក្រូហ្វូន' : 'បើកមីក្រូហ្វូន'}
               accessibilityState={{ selected: isRecording }}
             >
-              <Text style={styles.keyTextSmall}>
+              <Text style={[styles.keyTextSmall, { color: theme.text }]}>
                 {isRecording ? '🎙️ ON' : '🎙️ MIC'}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.key, styles.enterKey]} onPress={() => dispatchWithFocus({ type: 'INSERT', text: '\n', now: Date.now() })} accessibilityRole="button" accessibilityLabel="បន្ទាត់ថ្មី">
-              <Text style={styles.keyText}>↵ Enter</Text>
+            <TouchableOpacity style={[
+                styles.key, styles.enterKey,
+                { backgroundColor: theme.enter, borderColor: theme.accent },
+              ]} onPress={() => dispatchWithFocus({ type: 'INSERT', text: '\n', now: Date.now() })} accessibilityRole="button" accessibilityLabel="បន្ទាត់ថ្មី">
+              <Text style={[styles.keyText, { color: theme.text }]}>↵ Enter</Text>
             </TouchableOpacity>
           </View>
         </View>
