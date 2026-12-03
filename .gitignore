@@ -12,3 +12,5 @@ khoem-now/.backup/
 local-backup-*/
 khoem-now/state.json
 *.bak-*
+
+state.json
